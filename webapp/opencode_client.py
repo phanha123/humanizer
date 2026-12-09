@@ -292,6 +292,9 @@ class OpenCodeClient:
             integration = provider.get("integrationID")
             if isinstance(integration, str) and integration:
                 available = integration in connected
+            elif provider.get("activation") == "auto":
+                # Claude Agent uses its provider ID for the connection.
+                available = provider_id in connected
             else:
                 available = provider.get("activation") == "enabled"
             free = provider_id == "opencode" and (model_id == "free" or model_id.endswith("-free"))
