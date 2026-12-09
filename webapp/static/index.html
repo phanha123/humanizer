@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Humanizer — Editorial Before &amp; After Prose Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Editorial Masthead -->
+    <header class="masthead">
+      <div class="masthead-left">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M19.5 3.5C14.5 4 9.5 7.5 7 13L4.5 19.5L11 17C16.5 14.5 20 9.5 19.5 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M4.5 19.5L12.5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Humanizer</h1>
+            <span id="versionBadge" class="meta-pill">v4.0.0 · 26 patterns</span>
+          </div>
+          <p class="brand-subtitle" data-i18n="subtitle">
+            Loại bỏ dấu hiệu văn phong AI, giữ nguyên ý nghĩa và giọng viết tự nhiên.
+          </p>
+        </div>
+      </div>
+
+      <div class="masthead-actions">
+        <button id="openPatternsBtn" class="ghost-btn" type="button">
+          <span class="btn-icon" aria-hidden="true">§</span>
+          <span data-i18n="patternsBtn">26 Mẫu nhận diện</span>
+        </button>
+
+        <div class="segmented" role="group" aria-label="UI Language">
+          <button id="uiLangVi" class="seg-btn active" type="button" data-ui-lang="vi">VI</button>
+          <button id="uiLangEn" class="seg-btn" type="button" data-ui-lang="en">EN</button>
+        </div>
+
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+          <span id="themeIcon">◐</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Control Strip -->
+    <section class="control-bar" aria-label="Humanizer Controls">
+      <div class="control-group">
+        <label class="field-label" for="sampleSelect" data-i18n="sampleLabel">Văn bản mẫu</label>
+        <select id="sampleSelect" class="select-input">
+          <option value="" data-i18n="samplePlaceholder">— Chọn ví dụ có sẵn —</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label class="field-label" for="textLangSelect" data-i18n="textLangLabel">Ngôn ngữ văn bản</label>
+        <select id="textLangSelect" class="select-input compact">
+          <option value="auto" data-i18n="langAuto">Tự nhận diện</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label class="field-label" for="modeSelect" data-i18n="modeLabel">Chế độ xử lý</label>
+        <select id="modeSelect" class="select-input compact">
+          <option value="auto" data-i18n="modeAuto">Chuẩn SKILL.md</option>
+          <option value="strict" data-i18n="modeStrict">Nghiêm ngặt (gồm lỗi nhẹ)</option>
+        </select>
+      </div>
+
+      <button id="toggleAdvancedBtn" class="ghost-btn" type="button" aria-expanded="false">
+        <span data-i18n="voiceAndAiBtn">Giọng viết &amp; AI</span>
+        <span class="caret" aria-hidden="true">▾</span>
+      </button>
+
+      <div class="control-spacer"></div>
+
+      <div class="primary-actions">
+        <button id="clearBtn" class="ghost-btn" type="button" data-i18n="clearBtn">Xóa</button>
+        <button id="humanizeBtn" class="primary-btn" type="button">
+          <span class="btn-label" data-i18n="humanizeBtn">Humanize</span>
+          <kbd class="kbd-hint">Ctrl+↵</kbd>
+        </button>
+      </div>
+    </section>
+
+    <!-- Collapsible Voice Sample & Optional LLM Drawer -->
+    <section id="advancedDrawer" class="advanced-drawer hidden" aria-hidden="true">
+      <div class="advanced-grid">
+        <div class="adv-card">
+          <div class="adv-card-head">
+            <h3 data-i18n="voiceTitle">Mẫu giọng viết của bạn (tùy chọn)</h3>
+            <span class="adv-hint" data-i18n="voiceHint">Dán 1–2 đoạn văn của riêng bạn để giữ nhịp câu &amp; dấu câu.</span>
+          </div>
+          <textarea
+            id="voiceSampleInput"
+            class="voice-textarea"
+            rows="3"
+            placeholder="Ví dụ: Mình viết ngắn gọn, thỉnh thoảng dùng dấu gạch ngang — nếu mẫu có dùng thì hệ thống sẽ giữ lại..."
+            data-i18n-placeholder="voicePlaceholder"
+          ></textarea>
+        </div>
+
+        <div class="adv-card">
+          <div class="adv-card-head">
+            <label class="checkbox-row">
+              <input id="llmEnabledCheck" type="checkbox" />
+              <span data-i18n="llmToggle">Kết hợp LLM với prompt gốc SKILL.md (tự fallback nếu lỗi)</span>
+            </label>
+          </div>
+          <div class="llm-fields">
+            <select id="llmProviderSelect" class="select-input compact">
+              <option value="openai">OpenAI / Compatible</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="opencode">OpenCode</option>
+            </select>
+            <button
+              id="opencodeModelTrigger"
+              class="text-input model-trigger hidden"
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="opencodeModelDialog"
+              aria-labelledby="opencodeModelLabel opencodeModelName"
+              aria-describedby="opencodeModelId opencodeStatus"
+              disabled
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="5.5" />
+                <path d="m15 15 4 4" />
+              </svg>
+              <span id="opencodeModelLabel" class="sr-only" data-i18n="opencodeModelLabel">Model OpenCode</span>
+              <span class="model-trigger-copy">
+                <span id="opencodeModelName" class="model-trigger-name">Tìm model…</span>
+                <span id="opencodeModelId" class="model-id hidden"></span>
+              </span>
+            </button>
+            <input
+              id="llmModelInput"
+              class="text-input"
+              type="text"
+              placeholder="Model (gpt-4o-mini / gemini-2.5-flash)"
+            />
+            <input
+              id="llmKeyInput"
+              class="text-input"
+              type="password"
+              autocomplete="off"
+              placeholder="API Key (tùy chọn, không lưu trên server)"
+              data-i18n-placeholder="llmKeyPlaceholder"
+            />
+            <div id="opencodeControls" class="opencode-controls hidden">
+              <span id="opencodeStatus" class="adv-hint" role="status"></span>
+              <button id="opencodeRefreshBtn" class="mini-btn" type="button" data-i18n="opencodeRefresh">
+                Tải lại
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notification / Error Banner -->
+    <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite">
+      <span id="statusBannerIcon" class="banner-icon">!</span>
+      <span id="statusBannerText" class="banner-text"></span>
+      <button id="statusBannerClose" class="banner-close" type="button" aria-label="Dismiss">×</button>
+    </div>
+
+    <!-- Split Before / After Workspace -->
+    <main class="workspace">
+      <!-- BEFORE PANE -->
+      <section class="pane pane-before">
+        <header class="pane-header">
+          <div class="pane-title-group">
+            <span class="pane-tag tag-before" data-i18n="beforeTag">TRƯỚC</span>
+            <h2 class="pane-title" data-i18n="beforeTitle">Văn bản gốc (AI-sounding)</h2>
+          </div>
+          <div class="pane-tools">
+            <button id="highlightToggleBtn" class="mini-btn" type="button" disabled data-i18n="highlightBtn">
+              Đánh dấu lỗi
+            </button>
+            <button id="pasteBtn" class="mini-btn" type="button" data-i18n="pasteBtn">Dán</button>
+          </div>
+        </header>
+
+        <div class="pane-body">
+          <textarea
+            id="beforeInput"
+            class="editor-textarea"
+            spellcheck="false"
+            placeholder="Dán văn bản tiếng Việt hoặc tiếng Anh cần Humanize vào đây..."
+            data-i18n-placeholder="inputPlaceholder"
+          ></textarea>
+          <div id="annotatedBeforeView" class="annotated-view hidden"></div>
+        </div>
+
+        <footer class="pane-footer">
+          <span id="beforeStats" class="mono-stat">0 words · 0 chars</span>
+          <span id="detectedLangPill" class="lang-pill hidden"></span>
+        </footer>
+      </section>
+
+      <!-- AFTER PANE -->
+      <section class="pane pane-after">
+        <header class="pane-header">
+          <div class="pane-title-group">
+            <span class="pane-tag tag-after" data-i18n="afterTag">SAU</span>
+            <div class="view-tabs" role="tablist">
+              <button class="tab-btn active" type="button" data-view="clean" role="tab" aria-selected="true" data-i18n="tabClean">
+                Kết quả sạch
+              </button>
+              <button class="tab-btn" type="button" data-view="diff" role="tab" aria-selected="false" data-i18n="tabDiff">
+                So sánh Diff
+              </button>
+              <button class="tab-btn" type="button" data-view="trace" role="tab" aria-selected="false" data-i18n="tabTrace">
+                Quy trình 4 bước
+              </button>
+            </div>
+          </div>
+          <div class="pane-tools">
+            <button id="copyAfterBtn" class="mini-btn" type="button" disabled data-i18n="copyBtn">
+              Sao chép
+            </button>
+          </div>
+        </header>
+
+        <div class="pane-body">
+          <div id="afterEmptyState" class="empty-state">
+            <p class="empty-lead" data-i18n="emptyLead">
+              Nhập văn bản bên trái hoặc chọn một ví dụ mẫu để xem sự thay đổi trước / sau.
+            </p>
+            <p class="empty-sub" data-i18n="emptySub">
+              Engine tái sử dụng trực tiếp 26 mẫu nhận diện từ SKILL.md (A–F), bảo toàn code, URL và số liệu.
+            </p>
+          </div>
+
+          <div id="cleanOutputView" class="output-prose hidden"></div>
+          <div id="diffOutputView" class="output-diff hidden"></div>
+          <div id="traceOutputView" class="output-trace hidden"></div>
+        </div>
+
+        <footer class="pane-footer">
+          <span id="afterStats" class="mono-stat">—</span>
+          <span id="engineBadge" class="mono-stat muted"></span>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Analysis & Detected Tells Summary -->
+    <section id="analysisSection" class="analysis-section hidden">
+      <div class="metrics-strip">
+        <div class="metric-card">
+          <span class="metric-label" data-i18n="metricTells">Dấu hiệu đã xử lý</span>
+          <strong id="metricTellsVal" class="metric-value">0</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label" data-i18n="metricWords">Thay đổi độ dài</span>
+          <strong id="metricWordsVal" class="metric-value">0%</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label" data-i18n="metricFacts">Bảo toàn số liệu</span>
+          <strong id="metricFactsVal" class="metric-value">OK</strong>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label" data-i18n="metricSpeed">Thời gian xử lý</span>
+          <strong id="metricSpeedVal" class="metric-value">0 ms</strong>
+        </div>
+      </div>
+
+      <div class="tells-panel">
+        <div class="tells-header">
+          <h3 data-i18n="tellsHeading">Chi tiết các mẫu AI được phát hiện (theo SKILL.md)</h3>
+          <span id="tellsCountLabel" class="mono-stat"></span>
+        </div>
+        <div id="tellsList" class="tells-list"></div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>
+        Based on <a href="https://github.com/blader/humanizer" target="_blank" rel="noreferrer">blader/humanizer</a>
+        · <span data-i18n="footerNote">Tái sử dụng trực tiếp SKILL.md &amp; README.md</span>
+      </span>
+    </footer>
+  </div>
+
+  <!-- 26 Patterns Modal -->
+  <div id="patternsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="patternsModalTitle">
+    <div class="modal-sheet">
+      <header class="modal-header">
+        <div>
+          <h2 id="patternsModalTitle" data-i18n="patternsModalTitle">26 Mẫu nhận diện AI trong SKILL.md</h2>
+          <p class="modal-sub" data-i18n="patternsModalSub">
+            Được đọc trực tiếp từ tệp SKILL.md của repository gốc theo thứ tự từ mạnh nhất đến yếu nhất.
+          </p>
+        </div>
+        <button id="closePatternsBtn" class="icon-btn" type="button" aria-label="Close">×</button>
+      </header>
+      <div id="patternsModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <dialog id="opencodeModelDialog" class="modal-sheet model-picker" aria-labelledby="opencodeModelTitle" closedby="any">
+    <header class="modal-header">
+      <div>
+        <p class="model-picker-source">OpenCode</p>
+        <h2 id="opencodeModelTitle" data-i18n="opencodeModelTitle">Chọn model</h2>
+      </div>
+      <button id="opencodeModelClose" class="icon-btn" type="button" aria-label="Đóng hộp chọn model" data-i18n-aria-label="opencodeModelClose">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </header>
+    <div class="model-picker-search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="5.5" />
+        <path d="m15 15 4 4" />
+      </svg>
+      <input
+        id="opencodeModelSearch"
+        type="text"
+        role="combobox"
+        aria-label="Tìm model"
+        data-i18n-aria-label="opencodeModelSearchLabel"
+        aria-controls="opencodeModelResults"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        placeholder="Tên model, nhà cung cấp hoặc ID…"
+        data-i18n-placeholder="opencodeModelSearchPlaceholder"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="go"
+        autofocus
+      />
+      <button id="opencodeModelClear" class="icon-btn hidden" type="button" aria-label="Xóa từ khóa" data-i18n-aria-label="opencodeModelClear">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+    <p id="opencodeModelCount" class="model-picker-count" role="status"></p>
+    <ul id="opencodeModelResults" class="model-picker-results" role="listbox" aria-labelledby="opencodeModelTitle"></ul>
+    <div id="opencodeModelEmpty" class="model-picker-empty hidden">
+      <div class="empty-state">
+        <p class="empty-lead" data-i18n="opencodeModelEmpty">Không tìm thấy model</p>
+        <p class="empty-sub" data-i18n="opencodeModelEmptyHint">Thử một phần tên model hoặc tên nhà cung cấp.</p>
+      </div>
+    </div>
+    <footer class="model-picker-footer">
+      <span><kbd class="kbd-hint">↑</kbd> <kbd class="kbd-hint">↓</kbd> <span data-i18n="opencodeModelNavigate">Di chuyển</span></span>
+      <span><kbd class="kbd-hint">Enter</kbd> <span data-i18n="opencodeModelChoose">Chọn</span></span>
+      <span><kbd class="kbd-hint">Esc</kbd> <span data-i18n="opencodeModelDismiss">Đóng</span></span>
+    </footer>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

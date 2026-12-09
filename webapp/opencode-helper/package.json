@@ -1,0 +1,7 @@
+{
+  "name": "humanizer-opencode-helper",
+  "private": true,
+  "dependencies": {
+    "@opencode/client": "2.4.3"
+  }
+}

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The local web app can use chat models connected in OpenCode V2. It discovers the local service, supports workspace models, and falls back to the local engine if the selected model cannot rewrite the text.
+- The OpenCode model picker loads even when LLM is off and tells the user if Humanizer needs a restart to expose the OpenCode API.
+- The OpenCode model picker filters by name, provider, or ID and supports selecting a result with the keyboard.
+- OpenCode rewrites now allow 180 seconds by default for long text, and provider errors such as usage limits appear in the fallback notice.
+- Windows now gives the web app one exclusive listener per port, so an old server process cannot answer new requests with stale code.
 - Tightened `SKILL.md` and `README.md` for clarity, concision, and readability. Reworded four "After" examples (§6, §13, §15, §25) so they read naturally and avoid stock academic phrasing.
 - Added "the part" as a stand-in to §4: "the hard part is X" stages X, and "the part that doesn't" or "the part worth sharing" points at something the text never names (#338).
 - `scripts/validate-package.py` now fails when a pattern number appears twice in `SKILL.md` or in the README tables. Before, the second one replaced the first and the check passed (#340).

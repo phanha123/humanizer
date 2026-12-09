@@ -107,6 +107,27 @@ Now humanize this text:
 
 Humanizer follows the sample's rhythm, word choice, punctuation, and deliberate quirks, including dashes if you use them.
 
+## Local web app
+
+From the repository root, run `python -m webapp.server` and open the address it prints. Local mode needs only Python.
+
+### Use OpenCode V2 in the web app
+
+1. In OpenCode V2, run `/connect` and connect a model provider. Keep the OpenCode service running.
+2. With Node.js 22 or later installed, run these commands from the repository root in Windows PowerShell:
+
+   ```powershell
+   npm.cmd ci --prefix webapp/opencode-helper
+   $env:OPENCODE_BASE_URL = "auto"
+   python -m webapp.server
+   ```
+
+3. Open **Giọng viết & AI** (**Voice & AI**), select **OpenCode**, and choose a chat model. Enable LLM before clicking **Humanize** to use that model. If you connect a provider after opening the app, use **Refresh** beside the model list.
+
+`auto` is the default. To use a specific service, set `OPENCODE_BASE_URL` to its loopback HTTP(S) URL and set `OPENCODE_PASSWORD` (or `OPENCODE_SERVER_PASSWORD`) in the Python server's environment. An explicit URL does not need the discovery helper. OpenCode credentials stay on the backend.
+
+Set `OPENCODE_WORKSPACE` to the absolute path of an OpenCode workspace to include its models; the web app checks its repository directory by default. Set `OPENCODE_TIMEOUT` to change the rewrite limit in seconds (default: 180, range: 30–600). If OpenCode cannot rewrite with the selected model, Humanizer uses the local engine and shows the reason.
+
 ## How it works
 
 A language model writes whatever is most likely to come next, so by default it makes the choice that fits the widest range of readers and subjects. A person chooses for one reader and one subject. Every tell Humanizer looks for is a form of that default choice: a sentence that signals importance instead of adding a fact, rhythm or formatting applied by rule, an ordinary fact dressed as a pivotal one, text left over from the chat, or a reply that re-explains what the reader already knows.
